@@ -1,3 +1,5 @@
+# ENGINEERING REVIEW — NEXUS
+
 ## MISIÓN 01 — Technical Assessment
 
 ### 1. Lógica de programación
@@ -5,6 +7,7 @@
 **Ubicación:** `NexusPOO/Program.cs`, método `PerderEnergiaNoLetal()`.
 
 **Código:**
+
 ```csharp
 public double PerderEnergiaNoLetal(double cantidad)
 {
@@ -31,6 +34,7 @@ Porque permite controlar la energía del personaje y evita que pierda toda su en
 **Ubicación:** `NexusPOO/Program.cs`, clase `Inventario`.
 
 **Código:**
+
 ```csharp
 public const int Capacidad = 8;
 private List<Objeto> objetos = new List<Objeto>();
@@ -57,6 +61,7 @@ Porque permite organizar los objetos que consigue el jugador y controlar el espa
 **Ubicación:** `NexusPOO/Program.cs`, clase `Personaje`.
 
 **Código:**
+
 ```csharp
 public abstract class Personaje
 {
@@ -95,6 +100,7 @@ Porque ayuda a mantener el código organizado y permite reutilizar característi
 **Ubicación:** `NexusPOO/Forms/MenuPrincipal.cs`, clase `MenuPrincipal`.
 
 **Código:**
+
 ```csharp
 public partial class MenuPrincipal : Form
 {
@@ -116,13 +122,65 @@ Esta clase crea la ventana del menú principal de NEXUS. También tiene un event
 
 **¿Por qué es importante?**
 
+Porque permite que el proyecto tenga una parte visual con ventanas y botones, en lugar de depender solamente de la consola. Todavía se pueden agregar más funciones para que el menú sea más completo.
+
+**Estado:** Implementación parcial.
+
+### 5. Integración de C# con SQL Server
+
+**Ubicación:** `NexusPOO/Game/Data/ConexionBD.cs` y `NexusPOO/Game/Data/PartidaRepository.cs`.
+
+**Código:**
+
+```csharp
+using var cn = ConexionBD.CrearConexion();
+cn.Open();
+
+using var tx = cn.BeginTransaction();
+
+try
+{
+    int idPerfil = ObtenerOCrearPerfil(cn, tx, nombreJugador);
+    int idMision = ObtenerMision(cn, tx, juego.MisionPrincipal.Titulo);
+
+    // Se registra o actualiza la información de la partida
+    // y se guardan los datos relacionados con el progreso.
+
+    GuardarCadete(cn, tx, idPartida, juego.Cadete);
+    GuardarInventario(cn, tx, idPartida, juego.Inventario);
+    GuardarObjetivos(cn, tx, idPartida, juego.MisionPrincipal);
+
+    tx.Commit();
+    return idPartida;
+}
+catch
+{
+    tx.Rollback();
+    throw;
+}
+```
+
+**Explicación:**
+
+En esta parte se utiliza ADO.NET para conectar el videojuego con SQL Server. El método abre una conexión con la base de datos e inicia una transacción para guardar la información de la partida.
+
+También utiliza otros métodos para guardar los datos del cadete, el inventario y los objetivos de la misión. Si todas las operaciones se realizan correctamente, confirma los cambios con `Commit()`. Si ocurre algún error, utiliza `Rollback()` para revertir las operaciones.
+
+La clase `PartidaRepository` también cuenta con los métodos `Listar()` y `Cargar()`, que permiten consultar las partidas guardadas y recuperar su información para continuar jugando.
+
+**¿Por qué es importante?**
+
+Porque permite conservar el progreso del jugador en la base de datos, evitando que toda la información de la partida se pierda al cerrar el juego. También permite recuperar datos como la energía del cadete, el inventario, las misiones, los enemigos y las zonas exploradas.
+
+**Estado:** Implementado en el código. Queda pendiente completar las pruebas de guardado y recuperación desde la interfaz del juego.
+
 ---
 
 ## MISIÓN 02 — Database Assessment
 
 ### 1. Tablas de la base de datos
 
-La base de datos `Nexus` está organizada en 14 tablas que permiten almacenar la información del jugador y el progreso de sus partidas.
+La base de datos `Nexus` está organizada en 15 tablas que permiten almacenar la información del jugador y el progreso de sus partidas.
 
 | Tabla | Función |
 |---|---|
@@ -142,29 +200,36 @@ La base de datos `Nexus` está organizada en 14 tablas que permiten almacenar la
 | `LogroJugador` | Registra los logros obtenidos por el jugador. |
 | `ConfiguracionJugador` | Guarda las preferencias del jugador. |
 
+La base de datos se crea manualmente. Para preparar su estructura se deben ejecutar los scripts SQL en este orden:
+
+1. `01_Esquema_Base_Nexus.sql`
+2. `02_Extensiones_Persistencia.sql`
+
+El primer script prepara las tablas base y los datos iniciales. El segundo agrega las tablas y estructuras necesarias para las funciones adicionales de persistencia.
+
 ### 2. Matriz CRUD
 
-La siguiente matriz indica las operaciones que necesita cada tabla según su función dentro del juego. La implementación de estas operaciones desde C# queda pendiente de comprobar con el proyecto en el equipo donde se encuentra la base de datos.
+La siguiente matriz muestra las operaciones que se encuentran implementadas en las clases de acceso a datos de NEXUS. También se indica cuando una operación no es necesaria para el funcionamiento actual de una tabla.
 
 | Tabla | Create | Read | Update | Delete |
 |---|---|---|---|---|
-| PerfilJugador | Pendiente | Pendiente | Pendiente | No necesario |
-| Partida | Verificado en SQL | Verificado en SQL | Verificado en SQL | No necesario |
-| EstadoCadete | Pendiente | Pendiente | Pendiente | No necesario |
-| InventarioPartida | Pendiente | Pendiente | Pendiente | Pendiente |
-| Objeto | Pendiente | Pendiente | No necesario | No necesario |
-| Mision | Pendiente | Pendiente | No necesario | No necesario |
-| ObjetivoMision | Pendiente | Pendiente | No necesario | No necesario |
-| ProgresoObjetivo | Pendiente | Pendiente | Pendiente | No necesario |
-| Zona | Pendiente | Pendiente | No necesario | No necesario |
-| ProgresoZona | Pendiente | Pendiente | Pendiente | No necesario |
-| EnemigoPartida | Pendiente | Pendiente | Pendiente | No necesario |
-| EstadisticaPartida | Pendiente | Pendiente | Pendiente | No necesario |
-| Logro | Pendiente | Pendiente | No necesario | No necesario |
-| LogroJugador | Pendiente | Pendiente | No necesario | No necesario |
-| ConfiguracionJugador | Pendiente | Pendiente | Pendiente | No necesario |
+| `PerfilJugador` | Implementado | Implementado | No necesario | No necesario |
+| `Partida` | Implementado | Implementado | Implementado | Implementado |
+| `EstadoCadete` | Implementado | Implementado | Implementado | No necesario |
+| `InventarioPartida` | Implementado | Implementado | Mediante reemplazo | Implementado |
+| `Objeto` | No necesario | Implementado | No necesario | No necesario |
+| `Mision` | No necesario | Implementado | No necesario | No necesario |
+| `ObjetivoMision` | No necesario | Implementado | No necesario | No necesario |
+| `ProgresoObjetivo` | Implementado | Implementado | Implementado | No necesario |
+| `Zona` | No necesario | Implementado | No necesario | No necesario |
+| `ProgresoZona` | Implementado | Implementado | Implementado | No necesario |
+| `EnemigoPartida` | Implementado | Implementado | Mediante reemplazo | Implementado |
+| `EstadisticaPartida` | Implementado | Implementado | Implementado | No necesario |
+| `Logro` | No necesario | Implementado | No necesario | No necesario |
+| `LogroJugador` | Implementado | Implementado | No necesario | No necesario |
+| `ConfiguracionJugador` | Implementado | Implementado | Implementado | No necesario |
 
-**Nota:** En `Partida` se verificó el registro y la consulta de partidas directamente en SQL Server. También se comprobó la modificación del estado de una partida. Esto no significa que ya esté comprobado el guardado y la recuperación desde la interfaz del juego.
+**Nota:** La matriz se elaboró revisando los métodos existentes en `PartidaRepository.cs`. Que una operación esté implementada en el código no significa que ya se haya comprobado su funcionamiento desde la interfaz del juego. Esas pruebas todavía deben realizarse.
 
 ### 3. Pruebas realizadas
 
@@ -182,24 +247,24 @@ Estas pruebas permitieron comprobar que la base de datos puede almacenar informa
 
 ### 4. Guardado y continuación de una partida
 
-La base de datos cuenta con las tablas necesarias para almacenar el progreso del jugador, como el estado del cadete, el inventario, las misiones y las zonas exploradas.
+La clase `PartidaRepository` cuenta con métodos para guardar, listar, cargar y eliminar partidas.
 
-Durante las pruebas se comprobó el almacenamiento de partidas en SQL Server. Sin embargo, queda pendiente verificar desde el propio juego que se pueda guardar una partida, cerrar el programa y continuar desde el mismo punto sin perder el progreso.
+El método `Guardar()` registra una partida nueva o actualiza una existente. El método `Listar()` permite consultar las partidas de un jugador y `Cargar()` recupera la información necesaria para reconstruir el estado del juego.
 
-Esta comprobación se realizará cuando tenga acceso al equipo donde está el proyecto y la base de datos.
+La base de datos cuenta con las tablas necesarias para almacenar el progreso del jugador, como el estado del cadete, el inventario, las misiones, los enemigos y las zonas exploradas.
+
+Durante las pruebas anteriores se comprobó el almacenamiento de partidas directamente en SQL Server. Sin embargo, queda pendiente verificar desde el propio juego que se pueda guardar una partida, cerrar el programa y continuar desde el mismo punto sin perder el progreso.
 
 ### 5. Mejoras pendientes
 
-- Comprobar la conexión entre el juego y SQL Server.
-- Verificar las operaciones CRUD desde las clases de C#.
-- Terminar las pruebas de guardado y recuperación de partidas desde el juego.
+- Comprobar el funcionamiento completo de la conexión entre el juego y SQL Server.
+- Probar las operaciones de guardado, consulta, actualización y eliminación desde la interfaz.
+- Terminar las pruebas de recuperación de partidas desde el juego.
 - Comprobar que el inventario y los atributos del cadete se recuperen correctamente.
-- Verificar que el progreso de misiones y zonas se conserve.
+- Verificar que el progreso de misiones, enemigos y zonas se conserve.
 - Mejorar el manejo de errores cuando falle la conexión con la base de datos.
 
-Porque permite que el proyecto tenga una parte visual con ventanas y botones, en lugar de depender solamente de la consola. Todavía se pueden agregar más funciones para que el menú sea más completo.
-
-**Estado:** Implementación parcial.x
+---
 
 ## MISIÓN 03 — Solicitud de infraestructura
 
@@ -249,7 +314,7 @@ Esta configuración es una propuesta básica para un videojuego 2D de escritorio
 
 NEXUS utiliza C# para ejecutar la lógica del videojuego y SQL Server para almacenar la información de las partidas.
 
-La comunicación propuesta funciona de la siguiente manera:
+La comunicación funciona de la siguiente manera:
 
 ```text
         JUGADOR
@@ -275,7 +340,7 @@ La comunicación propuesta funciona de la siguiente manera:
     - Progreso de zonas
 ```
 
-La aplicación se comunica con SQL Server mediante una cadena de conexión. En la configuración actual se utiliza una instancia de SQL Server instalada en la computadora donde se desarrolló el proyecto.
+La aplicación se comunica con SQL Server mediante una cadena de conexión configurada en `ConexionBD.cs`. Esta clase centraliza la creación de conexiones que utiliza el repositorio de partidas.
 
 ### 3.5. Conectividad y acceso
 
@@ -312,7 +377,7 @@ Estas medidas ayudarán a evitar la pérdida de progreso y a mantener la informa
 
 ### 3.8. Estado actual y mejoras pendientes
 
-Actualmente, el proyecto cuenta con una base de datos llamada `Nexus` y una estructura de tablas destinada a almacenar la información del videojuego. También se ha trabajado en la conexión entre C# y SQL Server.
+Actualmente, el proyecto cuenta con una base de datos llamada `Nexus` y una estructura de 15 tablas destinada a almacenar la información del videojuego. También cuenta con clases de C# para conectar con SQL Server y gestionar las partidas guardadas.
 
 Sin embargo, queda pendiente comprobar desde el equipo donde está instalada la base de datos que el videojuego pueda guardar y recuperar una partida correctamente desde su interfaz.
 
