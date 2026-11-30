@@ -200,3 +200,120 @@ Esta comprobación se realizará cuando tenga acceso al equipo donde está el pr
 Porque permite que el proyecto tenga una parte visual con ventanas y botones, en lugar de depender solamente de la consola. Todavía se pueden agregar más funciones para que el menú sea más completo.
 
 **Estado:** Implementación parcial.x
+
+## MISIÓN 03 — Solicitud de infraestructura
+
+### 3.1. Componentes necesarios
+
+Para ejecutar NEXUS se necesita una computadora que pueda ejecutar el videojuego y almacenar los datos de las partidas. Los principales componentes serían:
+
+- **Computadora principal:** ejecuta el videojuego y puede alojar la base de datos.
+- **Sistema operativo:** Windows 10 o Windows 11 de 64 bits.
+- **Motor de base de datos:** Microsoft SQL Server, encargado de guardar los perfiles, estados de los personajes, inventarios y progreso de las partidas.
+- **Aplicación:** videojuego desarrollado en C# con Windows Forms y .NET.
+- **Herramienta de administración:** SQL Server Management Studio (SSMS), para crear, consultar y administrar la base de datos.
+- **Conexión:** comunicación local entre el videojuego y SQL Server.
+
+### 3.2. Sistema operativo y software
+
+Se propone utilizar la siguiente configuración:
+
+| Componente | Tecnología |
+|---|---|
+| Sistema operativo | Windows 10 o Windows 11 de 64 bits |
+| Aplicación | C# y Windows Forms |
+| Plataforma | .NET 10 para Windows |
+| Base de datos | Microsoft SQL Server Express |
+| Administración de BD | SQL Server Management Studio |
+| Acceso a datos | Microsoft.Data.SqlClient |
+
+Se propone SQL Server Express porque NEXUS es un proyecto de escritorio y su base de datos no necesita grandes recursos. Además, permite trabajar con SQL Server sin necesitar una edición empresarial.
+
+La versión exacta de SQL Server deberá confirmarse al configurar el equipo donde se instalará el proyecto.
+
+### 3.3. Recursos de hardware
+
+Para ejecutar el videojuego y la base de datos en una misma computadora, se propone la siguiente configuración:
+
+| Recurso | Capacidad propuesta |
+|---|---|
+| Procesador | 2 núcleos |
+| Memoria RAM | 4 GB |
+| Almacenamiento | 20 GB disponibles en SSD |
+| Arquitectura | 64 bits |
+| Red | Conexión local |
+
+Esta configuración es una propuesta básica para un videojuego 2D de escritorio con una base de datos pequeña. Los recursos pueden aumentarse si el proyecto incorpora más contenido o funcionalidades.
+
+### 3.4. Arquitectura de conexión
+
+NEXUS utiliza C# para ejecutar la lógica del videojuego y SQL Server para almacenar la información de las partidas.
+
+La comunicación propuesta funciona de la siguiente manera:
+
+```text
+        JUGADOR
+           |
+           v
+     VIDEOJUEGO NEXUS
+       C# / Windows Forms
+           |
+           v
+     CAPA DE ACCESO A DATOS
+       Microsoft.Data.SqlClient
+           |
+           v
+       SQL SERVER
+      Base de datos Nexus
+           |
+           v
+    DATOS DE LAS PARTIDAS
+    - Perfil del jugador
+    - Estado del personaje
+    - Inventario
+    - Misiones y objetivos
+    - Progreso de zonas
+```
+
+La aplicación se comunica con SQL Server mediante una cadena de conexión. En la configuración actual se utiliza una instancia de SQL Server instalada en la computadora donde se desarrolló el proyecto.
+
+### 3.5. Conectividad y acceso
+
+Como NEXUS es una aplicación de escritorio para un solo jugador, inicialmente no necesita una conexión a Internet para comunicarse con la base de datos.
+
+La conexión puede realizarse dentro de la misma computadora mediante una instancia local de SQL Server. Para ello se debe configurar correctamente la cadena de conexión en el proyecto.
+
+Si en el futuro se desea instalar la base de datos en otro equipo, será necesario configurar la dirección IP del servidor, habilitar TCP/IP, permitir el puerto correspondiente en el firewall y actualizar la cadena de conexión.
+
+También se deben utilizar permisos adecuados para evitar que cualquier usuario pueda modificar directamente los datos de las partidas.
+
+### 3.6. Justificación de los recursos
+
+Los recursos propuestos se eligieron considerando que NEXUS es un videojuego 2D y que su base de datos almacena principalmente información de jugadores, personajes, objetos, misiones y progreso.
+
+- **Procesador de 2 núcleos:** suficiente como propuesta básica para ejecutar el videojuego y las operaciones de la base de datos.
+- **4 GB de RAM:** permite trabajar con el juego y una base de datos pequeña, aunque un equipo con más memoria ofrecería un mejor rendimiento.
+- **20 GB en SSD:** espacio propuesto para instalar el proyecto, sus recursos y almacenar la base de datos durante su desarrollo.
+- **Windows de 64 bits:** es compatible con la plataforma de escritorio utilizada en el proyecto.
+- **SQL Server Express:** permite administrar la información sin necesitar una infraestructura empresarial.
+
+### 3.7. Seguridad y mantenimiento
+
+Para proteger la información guardada por NEXUS se recomienda:
+
+- Realizar copias de seguridad periódicas de la base de datos.
+- Evitar compartir las credenciales de acceso a SQL Server.
+- Controlar los permisos de los usuarios que acceden a la base de datos.
+- Manejar los errores de conexión para evitar que el juego se cierre inesperadamente.
+- Mantener separados los datos de configuración y la cadena de conexión.
+- Probar la recuperación de partidas después de guardar los datos.
+
+Estas medidas ayudarán a evitar la pérdida de progreso y a mantener la información de los jugadores en buen estado.
+
+### 3.8. Estado actual y mejoras pendientes
+
+Actualmente, el proyecto cuenta con una base de datos llamada `Nexus` y una estructura de tablas destinada a almacenar la información del videojuego. También se ha trabajado en la conexión entre C# y SQL Server.
+
+Sin embargo, queda pendiente comprobar desde el equipo donde está instalada la base de datos que el videojuego pueda guardar y recuperar una partida correctamente desde su interfaz.
+
+También queda pendiente verificar la configuración final de conexión para distribuir el videojuego en otro equipo sin depender de la computadora de desarrollo.
